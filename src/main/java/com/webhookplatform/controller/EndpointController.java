@@ -1,0 +1,21 @@
+package com.webhookplatform.controller;
+
+import com.webhookplatform.dto.CreateEndpointRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/endpoints")
+public class EndpointController {
+
+    @PostMapping
+    public ResponseEntity<?> create(
+            @Valid @RequestBody CreateEndpointRequest req
+    ) {
+        return ResponseEntity.ok(req);
+    }
+}
