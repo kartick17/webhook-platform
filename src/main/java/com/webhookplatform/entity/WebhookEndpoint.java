@@ -8,8 +8,6 @@ import java.time.Instant;
 @Entity
 @Table(name = "webhook_endpoints")
 public class WebhookEndpoint {
-    protected WebhookEndpoint() {}
-
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -21,8 +19,37 @@ public class WebhookEndpoint {
     private String description;
 
     @Column
-    private boolean active = true;
+    private boolean active;
 
     @Column(name = "created_at")
     private Instant createdAt;
+
+    protected WebhookEndpoint() {}
+
+    public WebhookEndpoint(String url, String description) {
+        this.url = url;
+        this.description = description;
+        this.createdAt = Instant.now();
+        this.active = true;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }

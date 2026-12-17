@@ -1,0 +1,7 @@
+CREATE TABLE webhook_endpoints (
+   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+   url VARCHAR(2048) NOT NULL,
+   description VARCHAR(255),
+   active BOOLEAN NOT NULL DEFAULT TRUE,
+   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
