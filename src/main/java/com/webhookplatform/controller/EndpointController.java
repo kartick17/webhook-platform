@@ -41,24 +41,18 @@ public class EndpointController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteOne(@PathVariable UUID id) {
-        boolean deleted = endpointService.deleteEndpoint(id);
-
-        if(!deleted) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.noContent().build();
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<WebhookEndpoint> updateOne(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateEndpointRequest req
             ) {
-        return endpointService.updateEndPoint(id, req)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(endpointService.updateEndPoint(id, req));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOne(@PathVariable UUID id) {
+        endpointService.deleteEndpoint(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

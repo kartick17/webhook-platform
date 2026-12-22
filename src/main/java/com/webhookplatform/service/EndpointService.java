@@ -3,6 +3,7 @@ package com.webhookplatform.service;
 import com.webhookplatform.dto.CreateEndpointRequest;
 import com.webhookplatform.dto.UpdateEndpointRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
+import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookEndpointRepository;
 import org.springframework.stereotype.Service;
 
@@ -35,27 +36,20 @@ public class EndpointService {
         return repository.findById(id);
     }
 
-    public boolean deleteEndpoint(UUID id) {
-        if(!repository.existsById(id)) {
-            return false;
-        }
-
-        repository.deleteById(id);
-        return true;
-    }
-
-    public Optional<WebhookEndpoint> updateEndPoint(UUID id, UpdateEndpointRequest req) {
-        Optional<WebhookEndpoint> endpoint = repository.findById(id);
-
-        if(endpoint.isEmpty()) {
-            return Optional.empty();
-        }
-
-        WebhookEndpoint entity = endpoint.get();
+    public WebhookEndpoint updateEndPoint(UUID id, UpdateEndpointRequest req) {
+        WebhookEndpoint entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + id));
 
         entity.setUrl(req.url());
         entity.setDescription(req.description());
 
-        return Optional.of(repository.save(entity));
+        return repository.save(entity);
+    }
+
+    public void deleteEndpoint(UUID id) {
+        WebhookEndpoint entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + id));
+
+        repository.delete(entity);
     }
 }
