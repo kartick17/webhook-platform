@@ -52,4 +52,12 @@ public class WebhookEndpoint {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
 }

@@ -1,6 +1,7 @@
 package com.webhookplatform.controller;
 
 import com.webhookplatform.dto.CreateEndpointRequest;
+import com.webhookplatform.dto.UpdateEndpointRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.service.EndpointService;
 import jakarta.validation.Valid;
@@ -49,5 +50,15 @@ public class EndpointController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WebhookEndpoint> updateOne(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateEndpointRequest req
+            ) {
+        return endpointService.updateEndPoint(id, req)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

@@ -1,6 +1,7 @@
 package com.webhookplatform.service;
 
 import com.webhookplatform.dto.CreateEndpointRequest;
+import com.webhookplatform.dto.UpdateEndpointRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.repository.WebhookEndpointRepository;
 import org.springframework.stereotype.Service;
@@ -41,5 +42,20 @@ public class EndpointService {
 
         repository.deleteById(id);
         return true;
+    }
+
+    public Optional<WebhookEndpoint> updateEndPoint(UUID id, UpdateEndpointRequest req) {
+        Optional<WebhookEndpoint> endpoint = repository.findById(id);
+
+        if(endpoint.isEmpty()) {
+            return Optional.empty();
+        }
+
+        WebhookEndpoint entity = endpoint.get();
+
+        entity.setUrl(req.url());
+        entity.setDescription(req.description());
+
+        return Optional.of(repository.save(entity));
     }
 }
