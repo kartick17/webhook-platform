@@ -5,6 +5,7 @@ import com.webhookplatform.dto.UpdateEndpointRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.service.EndpointService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,9 @@ public class EndpointController {
     public ResponseEntity<WebhookEndpoint> create(
             @Valid @RequestBody CreateEndpointRequest req
     ) {
-        return ResponseEntity.ok(endpointService.createEndpoint(req));
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(endpointService.createEndpoint(req));
     }
 
     @GetMapping
@@ -36,9 +39,7 @@ public class EndpointController {
 
     @GetMapping("/{id}")
     public ResponseEntity<WebhookEndpoint> getOne(@PathVariable UUID id) {
-        return endpointService.getOneById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(endpointService.getOneById(id));
     }
 
     @PutMapping("/{id}")

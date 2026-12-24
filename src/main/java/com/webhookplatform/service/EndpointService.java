@@ -6,6 +6,7 @@ import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookEndpointRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,14 +29,19 @@ public class EndpointService {
         return repository.save(entity);
     }
 
+    @Transactional
     public List<WebhookEndpoint> getAllEndPoint() {
         return repository.findAll();
     }
 
-    public Optional<WebhookEndpoint> getOneById(UUID id) {
-        return repository.findById(id);
+    @Transactional
+    public WebhookEndpoint getOneById(UUID id) {
+
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + id));
     }
 
+    @Transactional
     public WebhookEndpoint updateEndPoint(UUID id, UpdateEndpointRequest req) {
         WebhookEndpoint entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + id));
@@ -43,7 +49,7 @@ public class EndpointService {
         entity.setUrl(req.url());
         entity.setDescription(req.description());
 
-        return repository.save(entity);
+        return entity;
     }
 
     public void deleteEndpoint(UUID id) {
