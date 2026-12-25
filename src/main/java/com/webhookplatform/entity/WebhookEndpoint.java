@@ -60,4 +60,8 @@ public class WebhookEndpoint {
     public void setUrl(String url) {
         this.url = url;
     }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 }

@@ -2,9 +2,12 @@ package com.webhookplatform.service;
 
 import com.webhookplatform.dto.CreateEndpointRequest;
 import com.webhookplatform.dto.UpdateEndpointRequest;
+import com.webhookplatform.dto.UpdateEndpointStatusRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookEndpointRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,8 +33,8 @@ public class EndpointService {
     }
 
     @Transactional
-    public List<WebhookEndpoint> getAllEndPoint() {
-        return repository.findAll();
+    public Page<WebhookEndpoint> getAllEndPoint(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     @Transactional
@@ -57,5 +60,16 @@ public class EndpointService {
                 .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + id));
 
         repository.delete(entity);
+    }
+
+    @Transactional
+    public WebhookEndpoint updateStatus(UUID id, UpdateEndpointStatusRequest req) {
+        WebhookEndpoint entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Webhook endpoint not found: " + id
+                ));
+        entity.setActive(req.active());
+
+        return entity;
     }
 }

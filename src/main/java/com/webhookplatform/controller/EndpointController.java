@@ -2,9 +2,12 @@ package com.webhookplatform.controller;
 
 import com.webhookplatform.dto.CreateEndpointRequest;
 import com.webhookplatform.dto.UpdateEndpointRequest;
+import com.webhookplatform.dto.UpdateEndpointStatusRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.service.EndpointService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,8 +36,8 @@ public class EndpointController {
     }
 
     @GetMapping
-    public ResponseEntity<List<WebhookEndpoint>> getAll() {
-        return ResponseEntity.ok(endpointService.getAllEndPoint());
+    public ResponseEntity<Page<WebhookEndpoint>> getAll(Pageable pageable) {
+        return ResponseEntity.ok(endpointService.getAllEndPoint(pageable));
     }
 
     @GetMapping("/{id}")
@@ -55,5 +58,13 @@ public class EndpointController {
         endpointService.deleteEndpoint(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<WebhookEndpoint> updateStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateEndpointStatusRequest req
+    ) {
+        return ResponseEntity.ok(endpointService.updateStatus(id, req));
     }
 }
