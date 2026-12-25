@@ -1,6 +1,7 @@
 package com.webhookplatform.controller;
 
 import com.webhookplatform.dto.CreateEventRequest;
+import com.webhookplatform.dto.DeliveryResponse;
 import com.webhookplatform.entity.WebhookEvent;
 import com.webhookplatform.service.EventService;
 import jakarta.validation.Valid;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -41,4 +43,9 @@ public class EventController {
         return ResponseEntity.ok(service.getOneEvent(id));
     }
 
+    @GetMapping("/{id}/deliveries")
+    public ResponseEntity<List<DeliveryResponse>> getDeliveries(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.getDeliveries(id));
+
+    }
 }
