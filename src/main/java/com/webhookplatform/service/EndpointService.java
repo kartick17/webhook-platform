@@ -6,6 +6,7 @@ import com.webhookplatform.dto.UpdateEndpointStatusRequest;
 import com.webhookplatform.entity.WebhookEndpoint;
 import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookEndpointRepository;
+import com.webhookplatform.util.WebhookUrlValidator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,8 @@ public class EndpointService {
     }
 
     public WebhookEndpoint createEndpoint(CreateEndpointRequest req) {
+        WebhookUrlValidator.validate(req.url());
+        
         String url = req.url();
         String description = req.description();
 

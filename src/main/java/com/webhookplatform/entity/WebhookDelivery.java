@@ -70,4 +70,9 @@ public class WebhookDelivery {
     public void setAttemptCount(int attemptCount) {
         this.attemptCount = attemptCount;
     }
+
+    public void markProcessing() {
+        this.status = DeliveryStatus.PROCESSING;
+        this.attemptCount++;
+    }
 }
