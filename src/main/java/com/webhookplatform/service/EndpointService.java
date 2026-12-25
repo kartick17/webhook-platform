@@ -11,8 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -32,12 +30,12 @@ public class EndpointService {
         return repository.save(entity);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<WebhookEndpoint> getAllEndPoint(Pageable pageable) {
         return repository.findAll(pageable);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public WebhookEndpoint getOneById(UUID id) {
 
         return repository.findById(id)
