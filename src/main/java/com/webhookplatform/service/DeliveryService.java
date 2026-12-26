@@ -1,6 +1,7 @@
 package com.webhookplatform.service;
 
 import com.webhookplatform.dto.DeliveryRequest;
+import com.webhookplatform.entity.DeliveryStatus;
 import com.webhookplatform.entity.WebhookDelivery;
 import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookDeliveryRepository;
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -48,5 +51,17 @@ public class DeliveryService {
         } else {
             delivery.markFailed(resCode, failureReason);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> getReadyRetryIds() {
+        return repository
+                .findByStatusAndNextAttemptAtLessThanEqual(
+                        DeliveryStatus.RETRY_PENDING,
+                        Instant.now()
+                )
+                .stream()
+                .map(WebhookDelivery::getId)
+                .toList();
     }
 }
