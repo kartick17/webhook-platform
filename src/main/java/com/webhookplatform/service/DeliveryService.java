@@ -1,5 +1,6 @@
 package com.webhookplatform.service;
 
+import com.webhookplatform.dto.DeliveryRequest;
 import com.webhookplatform.entity.WebhookDelivery;
 import com.webhookplatform.exception.ResourceNotFoundException;
 import com.webhookplatform.repository.WebhookDeliveryRepository;
@@ -21,10 +22,27 @@ public class DeliveryService {
     }
 
     @Transactional
-    public void startAttempt(UUID id) {
+    public DeliveryRequest startAttempt(UUID id) {
         WebhookDelivery delivery = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Delivery not found: " + id));
 
         delivery.markProcessing();
+
+        return new DeliveryRequest(
+                delivery.getEndpoint().getUrl(),
+                delivery.getEvent().getPayload()
+        );
+    }
+
+    @Transactional
+    public void completeAttempt(UUID id, boolean success) {
+        WebhookDelivery delivery = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Delivery not found: " + id));
+
+        if(success) {
+            delivery.markSuccess();
+        } else {
+            delivery.markFailed();
+        }
     }
 }

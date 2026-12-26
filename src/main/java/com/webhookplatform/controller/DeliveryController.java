@@ -1,5 +1,6 @@
 package com.webhookplatform.controller;
 
+import com.webhookplatform.service.DeliveryExecutor;
 import com.webhookplatform.service.DeliveryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,15 +14,15 @@ import java.util.UUID;
 @RequestMapping("/api/v1/deliveries")
 public class DeliveryController {
 
-    private final DeliveryService service;
+    private final DeliveryExecutor executor;
 
-    public DeliveryController(DeliveryService service) {
-        this.service = service;
+    public DeliveryController(DeliveryExecutor executor) {
+        this.executor = executor;
     }
 
     @PostMapping("/{id}/attempt")
     public ResponseEntity<Void> startAttempt(@PathVariable UUID id) {
-        service.startAttempt(id);
+        executor.execute(id);
         return ResponseEntity.noContent().build();
     }
 }

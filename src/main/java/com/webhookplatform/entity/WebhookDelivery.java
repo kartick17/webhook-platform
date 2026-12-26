@@ -75,4 +75,12 @@ public class WebhookDelivery {
         this.status = DeliveryStatus.PROCESSING;
         this.attemptCount++;
     }
+
+    public void markSuccess() {
+        this.status = DeliveryStatus.SUCCESS;
+    }
+
+    public void markFailed() {
+        this.status = DeliveryStatus.FAILED;
+    }
 }
