@@ -14,11 +14,11 @@ import java.util.UUID;
 public class DeliveryService {
 
     private final WebhookDeliveryRepository repository;
-    private final RestClient restClient;
+    private final RetryPolicy retryPolicy;
 
-    public DeliveryService(WebhookDeliveryRepository repository, RestClient restClient) {
+    public DeliveryService(WebhookDeliveryRepository repository, RetryPolicy retryPolicy) {
         this.repository = repository;
-        this.restClient = restClient;
+        this.retryPolicy = retryPolicy;
     }
 
     @Transactional
@@ -35,14 +35,18 @@ public class DeliveryService {
     }
 
     @Transactional
-    public void completeAttempt(UUID id, boolean success) {
+    public void completeAttempt(UUID id, Integer resCode, String failureReason, boolean retryable) {
         WebhookDelivery delivery = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Delivery not found: " + id));
 
-        if(success) {
-            delivery.markSuccess();
+        if(resCode != null && resCode >= 200 && resCode < 300) {
+            delivery.markSuccess(resCode);
+        } else if (retryable && retryPolicy.shouldRetry(delivery.getAttemptCount(), resCode)) {
+            delivery.scheduleRetry(resCode, failureReason, retryPolicy.calculateNextAttempt(
+                    delivery.getAttemptCount()
+            ));
         } else {
-            delivery.markFailed();
+            delivery.markFailed(resCode, failureReason);
         }
     }
 }

@@ -28,6 +28,15 @@ public class WebhookDelivery {
     @Column(name = "attempt_count", nullable = false)
     private int attemptCount;
 
+    @Column(name = "response_code")
+    private Integer responseCode;
+
+    @Column(name = "failure_reason")
+    private String failureReason;
+
+    @Column(name = "next_attempt_at")
+    private Instant nextAttemptAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -61,6 +70,18 @@ public class WebhookDelivery {
         return createdAt;
     }
 
+    public Integer getResponseCode() {
+        return responseCode;
+    }
+
+    public String getFailureReason() {
+        return failureReason;
+    }
+
+    public Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
     public WebhookEvent getEvent() { return event; }
 
     public void setStatus(DeliveryStatus status) {
@@ -74,13 +95,31 @@ public class WebhookDelivery {
     public void markProcessing() {
         this.status = DeliveryStatus.PROCESSING;
         this.attemptCount++;
+        this.nextAttemptAt = null;
     }
 
-    public void markSuccess() {
+    public void markSuccess(int responseCode) {
         this.status = DeliveryStatus.SUCCESS;
+        this.responseCode = responseCode;
+        this.failureReason = null;
+        this.nextAttemptAt = null;
     }
 
-    public void markFailed() {
+    public void markFailed(Integer responseCode, String reason) {
         this.status = DeliveryStatus.FAILED;
+        this.responseCode = responseCode;
+        this.failureReason = reason;
+        this.nextAttemptAt = null;
+    }
+
+    public void scheduleRetry(
+            Integer resCode,
+            String reason,
+            Instant nextAttemptAt
+    ) {
+        this.status = DeliveryStatus.RETRY_PENDING;
+        this.responseCode = resCode;
+        this.failureReason = reason;
+        this.nextAttemptAt = nextAttemptAt;
     }
 }

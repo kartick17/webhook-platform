@@ -8,6 +8,8 @@ public record DeliveryResponse(
         UUID id,
         UUID endpointId,
         DeliveryStatus status,
-        int attemptCount
+        int attemptCount,
+        Integer responseCode,
+        String failureReason
 ) {
 }

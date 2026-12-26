@@ -71,7 +71,9 @@ public class EventService {
                         delivery.getId(),
                         delivery.getEndpoint().getId(),
                         delivery.getStatus(),
-                        delivery.getAttemptCount()
+                        delivery.getAttemptCount(),
+                        delivery.getResponseCode(),
+                        delivery.getFailureReason()
                 ))
                 .toList();
     }
